@@ -138,7 +138,8 @@ th{font-weight:700}
 .schem .bs{fill:color-mix(in srgb,var(--blue) 18%,transparent);stroke:var(--blue)}.schem .bsl{stroke:var(--blue);stroke-width:2}
 .schem .mir{stroke:var(--ink);stroke-width:5}.schem .det{fill:var(--ink)}
 .schem .lev{stroke:var(--ink);stroke-width:2}.schem .dim{stroke:var(--mute);stroke-dasharray:3 3}.schem .dash{stroke:#1f9d55;stroke-dasharray:5 4}
-.schem .arr{stroke-width:3}.schem .arr.r{stroke:var(--red)}.schem .arr.a{stroke:var(--amber)}.schem .arr.g{stroke:#1f9d55}
+.schem .arr{stroke-width:3}.schem .arr.r{stroke:var(--red);marker-end:url(#mkR)}.schem .arr.a{stroke:var(--amber);marker-end:url(#mkA)}.schem .arr.g{stroke:#1f9d55;marker-end:url(#mkG)}.schem .arr.b{stroke:var(--blue);marker-end:url(#mkB)}
+.schem .beam{marker-end:url(#mkR)}.schem .beam2{marker-end:url(#mkB)}.schem .dimA{stroke:var(--mute);stroke-width:1.5;marker-start:url(#mkK);marker-end:url(#mkK)}.schem .dim.dimA{stroke-dasharray:none}
 .schem .box{fill:var(--panel);stroke:var(--ink)}.schem .vac{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:6 4}
 .schem .cloud{fill:var(--blue);fill-opacity:.5}.schem .wp{fill:var(--amber);fill-opacity:.5}.schem .mirror{fill:var(--ink)}.schem .iso{fill:var(--panel);stroke:var(--mute)}
 .quiz .q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
@@ -176,6 +177,7 @@ footer{border-top:1px solid var(--line)}
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMath()"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="mkR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--red)"/></marker><marker id="mkA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--amber)"/></marker><marker id="mkG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#1f9d55"/></marker><marker id="mkB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker><marker id="mkK" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--mute)"/></marker></defs></svg>
 <nav class="top" aria-label="Sections"><div class="scroll">
 <a class="brand" href="#top">Atom sensors</a>
 <a href="#fundamentals">1 Fundamentals</a>
@@ -354,7 +356,7 @@ footer{border-top:1px solid var(--line)}
 <p>When an atom absorbs from a laser, its wavefunction is multiplied by the laser's own wave, \(e^{i(kz-\omega t+\phi_L)}\), where \(\phi_L\) is the laser's phase offset. So the atom's phase gets <b>stamped with the laser phase at the atom's position \(z\)</b> at that instant. The laser's wavefronts are a ruler with marks every \(\lambda\) (or \(\lambda/2\) for two beams), and each laser pulse reads the atom's position off that ruler. Lectures 8 and 9 turn this into a gravimeter.</p>
 <h4>Why it needs cold atoms</h4>
 <p>Room-temperature rubidium moves at about 300 m/s; a 1 cm/s kick would be invisible, and the cloud would fly apart in microseconds. Cooling to µK (Lecture 6) makes the 11.8 mm/s kick larger than the spread, and lets the cloud stay together for hundreds of milliseconds.</p>
-<div class="you"><b>Engineering analogy:</b> the recoil is like a ball bearing being hit by a sand grain. Each hit is tiny but perfectly known, because h, λ and m are natural constants. That is what makes atom sensors absolute: no calibration of the "proof mass" is needed.</div>
+<div class="you"><b>Engineering analogy:</b> the recoil is like a ball bearing being hit by a sand grain. Each hit is tiny but precisely known. Planck's constant \(h\) and the atom's mass \(m\) are constants of nature. The wavelength \(\lambda\) is not: a laser can be tuned. But an atom only absorbs near its own transition (Lecture 4), so the laser is <b>locked to that atomic line</b>, and the small deliberate offsets (about 1 GHz out of 384 THz for the Raman beams) are set by radio-frequency electronics referenced to an atomic clock. The value of \(\lambda\) is therefore measured, as a frequency, to about one part in a billion, without comparing against another gravimeter. That is what makes atom sensors absolute: no calibration of the "proof mass" is needed.</div>
 </div>
 </div>
 </article>
@@ -365,15 +367,103 @@ footer{border-top:1px solid var(--line)}
 <h3>The atom as a two-level system</h3>
 <div class="two">
 <div>
-<h4>The energy levels of rubidium-87</h4>
-<p>Rubidium has one outer electron, so its spectrum is simple. The levels that matter:</p>
+<h4>Starting point: what the photoelectric effect already tells you</h4>
+<p>In the photoelectric effect, light shining on a metal knocks electrons out, but only if the light's frequency is high enough. Brighter red light ejects nothing; dim ultraviolet light does. Einstein's explanation is that light arrives in packets, <b>photons</b>, each carrying a fixed energy:</p>
+<div class="eq">\[E_{\text{photon}} = h f = \frac{h c}{\lambda}\]</div><table class="where"><caption>where</caption><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody><tr><td>\(E_{\text{photon}}\)</td><td>energy carried by one photon</td><td>J (or eV; 1 eV = 1.602 × 10⁻¹⁹ J)</td></tr><tr><td>\(h\)</td><td>Planck constant, 6.626 × 10⁻³⁴</td><td>J·s</td></tr><tr><td>\(f\)</td><td>frequency of the light</td><td>Hz</td></tr><tr><td>\(c\)</td><td>speed of light, 2.998 × 10⁸</td><td>m/s</td></tr><tr><td>\(\lambda\)</td><td>wavelength of the light</td><td>m</td></tr></tbody></table>
+<p>An electron escapes only if one photon brings at least the binding energy (the metal's work function \(W\)). The leftover becomes kinetic energy, \(E_{\text{kin}} = hf - W\). Two ideas carry straight over to atoms: <b>light trades energy in whole photons</b>, and <b>electrons are bound by a definite amount of energy</b>.</p>
+<p>Put numbers in for the light used in this guide. A 780 nm photon carries \(hc/\lambda = 6.626\times10^{-34}\times2.998\times10^{8}/780.24\times10^{-9} = 2.55\times10^{-19}\) J = <b>1.59 eV</b>. Freeing the outer electron of a rubidium atom completely (ionisation) costs 4.18 eV, so this photon cannot knock the electron out. Something else happens instead: the electron is lifted to a higher <i>bound</i> state. That is an energy level.</p>
+
+<h4>Energy levels: why an atom only accepts certain photons</h4>
+<p>In a metal the electrons can take a continuous range of energies, so any photon above threshold works. In a single free atom, the electron can only exist at a few <b>discrete energies</b>, its energy levels. The reason is that the electron behaves as a wave (Lecture 3) trapped around the nucleus. A wave in a confined space only fits in certain patterns, the same way a guitar string or a cantilever beam only vibrates at its natural frequencies and mode shapes. Each allowed pattern (an <b>orbital</b>) has its own energy.</p>
+<p>The simplest case, hydrogen, has levels \(E_n = -13.6\ \text{eV}/n^2\) with \(n = 1, 2, 3, \dots\) (\(n\) is the <b>principal quantum number</b>; negative means bound, zero means just free). An atom absorbs a photon only when its energy matches the gap between two levels exactly:</p>
+<div class="eq">\[h f = E_{\text{upper}} - E_{\text{lower}}\]</div><table class="where"><caption>where</caption><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody><tr><td>\(f\)</td><td>frequency of the absorbed (or emitted) light</td><td>Hz</td></tr><tr><td>\(E_{\text{upper}},\ E_{\text{lower}}\)</td><td>energies of the two levels</td><td>J</td></tr></tbody></table>
+<p>Miss the gap and the light passes straight through. This is why a laser for atoms must sit on one exact frequency (Lecture 5), and why every atom of the same isotope responds at exactly the same frequency: the gaps are set by nature. When the electron later drops back down, it emits a photon of the same energy. That light (fluorescence) is how the atoms are counted (Lecture 7).</p>
+
+<h4>Rubidium's outer electron and the S, P labels</h4>
+<p>Rubidium has 37 electrons. Thirty-six fill closed inner shells and behave as a rigid, inert core. The 37th, the <b>valence electron</b>, sits alone in the fifth shell, so rubidium behaves much like a heavy hydrogen atom with one active electron. Its levels are named by two labels:</p>
 <ul>
-<li><b>Ground state \(5S_{1/2}\)</b>, split by the nucleus's magnetism (hyperfine structure) into <b>F = 1 and F = 2</b>, 6.834 682 611 GHz apart. Both are stable: the atom can stay in either for seconds or longer.</li>
-<li><b>Excited state \(5P_{3/2}\)</b>, 780.241 nm (384.23 THz) above, split into F′ = 0, 1, 2, 3 (spacings 72, 157 and 267 MHz). It decays in \(\tau = 26\) ns, so its natural linewidth is \(\Gamma = 1/\tau = 2\pi\times6.07\) MHz.</li>
+<li><b>The number</b> is the shell \(n\): 5 for the ground state.</li>
+<li><b>The letter</b> gives the orbital angular momentum \(L\), how much the electron's wave circulates around the nucleus: S means \(L = 0\) (a spherical cloud), P means \(L = 1\) (a dumbbell-shaped cloud), D means \(L = 2\).</li>
 </ul>
-<p>The "D2 line" is the 780 nm transition; the "D1 line" to \(5P_{1/2}\) is at 795 nm. Each \(F\) level contains \(2F+1\) magnetic sublevels \(m_F\) (Lecture 7).</p>
-<h4>Governing law: a driven two-level system</h4>
-<p>Take two states |g⟩ and |e⟩ and drive them with an oscillating field. Solving the Schrödinger equation gives the probability of being in |e⟩ after a time t (Rabi's formula):</p>
+<p>So <b>5S</b> is the ground state and <b>5P</b> the first excited state, about 1.59 eV higher. Almost all the physics of this guide happens between those two.</p>
+
+<h4>Fine structure: why there are two lines, D1 and D2</h4>
+<p>The electron also spins, which makes it a tiny bar magnet (spin \(S = \tfrac12\)). In the P state the electron circulates around the nucleus; seen from the electron, the charged nucleus circulates around it, which is a current loop and so a magnetic field. The electron's magnet can point with or against that field, giving two slightly different energies. This <b>spin–orbit coupling</b> splits 5P in two. The combined angular momentum \(J\) is \(L + S\) or \(L - S\):</p>
+<ul>
+<li>\(5P_{1/2}\): \(J = 1 - \tfrac12 = \tfrac12\), the lower of the pair.</li>
+<li>\(5P_{3/2}\): \(J = 1 + \tfrac12 = \tfrac32\), about 7.1 THz (0.03 eV) higher.</li>
+</ul>
+<p>The subscript in \(5S_{1/2}\), \(5P_{3/2}\) is \(J\). The ground state has \(L = 0\), so it cannot split: \(J = \tfrac12\) only. The two transitions out of the ground state are named after the dark "D" lines Fraunhofer saw in sunlight, which turned out to be the same doublet in sodium:</p>
+<div class="scroll"><table class="wikitable"><thead><tr><th>Line</th><th>Transition</th><th>Wavelength</th><th>Frequency</th><th>Used for</th></tr></thead><tbody>
+<tr><td><b>D1</b></td><td>\(5S_{1/2} \to 5P_{1/2}\)</td><td>794.98 nm</td><td>377.11 THz</td><td>optical pumping, magnetometers (Lecture 7, magnetometer tab)</td></tr>
+<tr><td><b>D2</b></td><td>\(5S_{1/2} \to 5P_{3/2}\)</td><td>780.24 nm</td><td>384.23 THz</td><td>cooling, trapping, detection and Raman pulses in the gravimeter</td></tr>
+</tbody></table></div>
+<p>Gravimeters use D2 because, as the next section shows, it contains a transition the atom can repeat millions of times without getting lost.</p>
+
+<h4>Hyperfine structure: what the F levels are</h4>
+<p>The nucleus is a magnet too, much weaker than the electron (nuclear spin \(I = \tfrac32\) for ⁸⁷Rb). Its orientation relative to the electron's \(J\) shifts the energy again, by a few gigahertz or less: the <b>hyperfine</b> splitting. The total angular momentum of electron plus nucleus is called \(F\), and it can take the values</p>
+<div class="eq">\[F = |J - I|,\ |J - I| + 1,\ \dots,\ J + I\]</div><table class="where"><caption>where</caption><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody><tr><td>\(F\)</td><td>total angular momentum quantum number of the atom (electron + nucleus)</td><td>none (in units of ħ)</td></tr><tr><td>\(J\)</td><td>electron's total angular momentum (orbit + spin)</td><td>none</td></tr><tr><td>\(I\)</td><td>nuclear spin, 3/2 for ⁸⁷Rb</td><td>none</td></tr></tbody></table>
+<ul>
+<li><b>Ground state \(5S_{1/2}\)</b> (\(J = \tfrac12\)): \(F = 1\) or \(F = 2\), split by <b>6.834 682 611 GHz</b>. Neither can decay, so the atom can stay in either for seconds or longer. These two are the "two levels" of the gravimeter and of rubidium clocks.</li>
+<li><b>Excited state \(5P_{3/2}\)</b> (\(J = \tfrac32\)): \(F' = 0, 1, 2, 3\), spaced 72, 157 and 267 MHz. The prime marks an excited-state level.</li>
+<li><b>Excited state \(5P_{1/2}\)</b> (\(J = \tfrac12\)): \(F' = 1, 2\), 814.5 MHz apart.</li>
+</ul>
+<p><b>Magnetic sublevels.</b> Each \(F\) level is really \(2F + 1\) states, labelled \(m_F = -F, \dots, +F\): the possible orientations of the atom's total magnet relative to a magnetic field. With no field they have the same energy; a field splits them (the Zeeman effect, Lecture 7).</p>
+<p><b>Selection rule and the cycling transition.</b> One photon carries one unit of angular momentum, so a transition can only change \(F\) by 0 or ±1. An atom excited from \(F = 2\) to \(F' = 3\) can therefore only fall back to \(F = 2\) (falling to \(F = 1\) would need a change of 2). It can absorb and re-emit millions of photons in a closed loop: the <b>cycling transition</b> used for cooling and detection. Occasionally the laser excites \(F' = 2\) by mistake, which can fall to \(F = 1\), where the laser no longer reaches it. A second laser, the <b>repumper</b>, brings those atoms back.</p>
+<p><b>Lifetime and linewidth.</b> An excited state does not last: \(5P_{3/2}\) emits its photon after \(\tau = 26\) ns on average. A state that lives only a short time has a slightly fuzzy energy, so the line has a natural width \(\Gamma = 1/\tau = 2\pi\times6.07\) MHz. The ground-state F levels live essentially forever, so the 6.8 GHz transition between them is extremely sharp. That is why it makes good clocks and good interferometers.</p>
+<div class="scroll"><table class="wikitable"><thead><tr><th>Splitting</th><th>Cause</th><th>Size in ⁸⁷Rb</th></tr></thead><tbody>
+<tr><td>5S → 5P (gross)</td><td>which orbital the electron occupies</td><td>384 THz (1.59 eV), optical</td></tr>
+<tr><td>\(5P_{1/2}\) vs \(5P_{3/2}\) (fine)</td><td>electron spin vs its orbit</td><td>7.1 THz</td></tr>
+<tr><td>F = 1 vs F = 2 (hyperfine, ground)</td><td>nucleus magnet vs electron magnet</td><td>6.83 GHz, microwave</td></tr>
+<tr><td>F′ levels (hyperfine, excited)</td><td>the same, weaker in the P state</td><td>72–267 MHz</td></tr>
+<tr><td>\(m_F\) sublevels (Zeeman)</td><td>external magnetic field</td><td>0.70 MHz per gauss</td></tr>
+</tbody></table></div>
+<figure class="card" style="margin:14px 0 18px">
+<svg viewBox="0 0 520 300" class="schem" role="img" aria-label="Rubidium-87 levels shown at three zoom levels: gross, fine and hyperfine structure">
+<text x="8" y="14" class="lb">energy ↑ (each column zooms in; not to scale)</text>
+<text x="20" y="34" class="lb">1. orbital</text><text x="180" y="34" class="lb">2. + electron spin (fine)</text><text x="370" y="34" class="lb">3. + nuclear spin (hyperfine)</text>
+<line x1="20" y1="90" x2="110" y2="90" class="lev"/><text x="20" y="82" class="lb">5P</text>
+<line x1="20" y1="255" x2="110" y2="255" class="lev"/><text x="20" y="247" class="lb">5S</text>
+<line x1="110" y1="90" x2="180" y2="70" class="dim"/><line x1="110" y1="90" x2="180" y2="112" class="dim"/>
+<line x1="180" y1="70" x2="270" y2="70" class="lev"/><text x="174" y="66" class="lb" text-anchor="end">5P₃/₂ (J = 3/2)</text>
+<line x1="180" y1="112" x2="270" y2="112" class="lev"/><text x="174" y="124" class="lb" text-anchor="end">5P₁/₂ (J = 1/2)</text>
+<line x1="110" y1="255" x2="180" y2="255" class="dim"/>
+<line x1="180" y1="255" x2="270" y2="255" class="lev"/><text x="180" y="272" class="lb">5S₁/₂ (J = 1/2)</text>
+<line x1="205" y1="253" x2="205" y2="74" class="arr r"/><text x="200" y="185" class="lb r" text-anchor="end">D2 780 nm</text>
+<line x1="245" y1="253" x2="245" y2="116" class="arr b"/><text x="250" y="185" class="lb b">D1 795 nm</text>
+<line x1="270" y1="70" x2="370" y2="48" class="dim"/><line x1="270" y1="70" x2="370" y2="100" class="dim"/>
+<line x1="370" y1="48" x2="440" y2="48" class="lev"/><text x="446" y="52" class="lb">F′ = 3</text>
+<line x1="370" y1="66" x2="440" y2="66" class="lev"/><text x="446" y="70" class="lb">F′ = 2</text>
+<line x1="370" y1="82" x2="440" y2="82" class="lev"/><text x="446" y="86" class="lb">F′ = 1</text>
+<line x1="370" y1="96" x2="440" y2="96" class="lev"/><text x="446" y="100" class="lb">F′ = 0</text>
+<line x1="270" y1="255" x2="370" y2="232" class="dim"/><line x1="270" y1="255" x2="370" y2="280" class="dim"/>
+<line x1="370" y1="232" x2="440" y2="232" class="lev"/><text x="446" y="236" class="lb">F = 2</text>
+<line x1="370" y1="280" x2="440" y2="280" class="lev"/><text x="446" y="284" class="lb">F = 1</text>
+<line x1="490" y1="236" x2="490" y2="276" class="dimA"/><text x="486" y="300" class="lb" text-anchor="end">6.835 GHz</text>
+</svg>
+<figcaption class="figcap"><b>How to read it.</b> Energy increases upward. Each column takes the levels on its left and zooms in on a smaller effect. <b>Column 1:</b> the electron's orbital, 5S or 5P. <b>Column 2:</b> spin–orbit coupling splits 5P into \(5P_{1/2}\) and \(5P_{3/2}\); the arrows are the two lines, <b>D1 (blue)</b> and <b>D2 (red)</b>, with arrowheads pointing in the direction of absorption. <b>Column 3:</b> the nuclear magnet splits each of those into F levels (the 5P₁/₂ hyperfine pair is not drawn). Grey dotted lines connect a level to the levels it splits into.</figcaption>
+</figure>
+
+<h4>From levels to a two-level system</h4>
+<p>A laser tuned to one transition, say \(F = 1 \to F = 2\) for the Raman pulses, sees only that pair of levels; every other gap is mismatched and ignored. So for the rest of this guide the atom can be treated as just two states: a lower one \(|g\rangle\) ("ground", F = 1) and an upper one \(|e\rangle\) (F = 2). The notation \(|\ \rangle\) just names a state.</p>
+<p><b>The new idea: superposition.</b> Unlike a light switch, the atom need not be in one state or the other. Quantum mechanics describes it by two complex numbers, the <b>amplitudes</b> \(c_g\) and \(c_e\):</p>
+<div class="eq">\[\psi = c_g\,|g\rangle + c_e\,|e\rangle, \qquad |c_g|^2 + |c_e|^2 = 1\]</div><table class="where"><caption>where</caption><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody><tr><td>\(\psi\)</td><td>the atom's state (wavefunction)</td><td>none</td></tr><tr><td>\(c_g,\ c_e\)</td><td>complex amplitudes of the lower and upper state; each has a size and a phase, like a phasor</td><td>none</td></tr><tr><td>\(|c_e|^2\)</td><td>probability that a measurement finds the atom in the upper state</td><td>none (0 to 1)</td></tr></tbody></table>
+<p>When the atoms are detected (Lecture 7), each one is found in either \(|g\rangle\) or \(|e\rangle\), with probabilities \(|c_g|^2\) and \(|c_e|^2\). Counting many atoms measures those probabilities.</p>
+<p><b>The Schrödinger equation: how the amplitudes change in time.</b> It plays the role that \(F = ma\) plays in mechanics: given the forces (here, the energies and the laser), it predicts the motion (here, the amplitudes):</p>
+<div class="eq">\[i\hbar\,\frac{d\psi}{dt} = \hat H\,\psi\]</div><table class="where"><caption>where</caption><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody><tr><td>\(i\)</td><td>the imaginary unit, \(\sqrt{-1}\): it makes amplitudes rotate rather than grow</td><td>none</td></tr><tr><td>\(\hbar\)</td><td>reduced Planck constant, h/2π</td><td>J·s</td></tr><tr><td>\(\hat H\)</td><td>the Hamiltonian: the "energy rule" of the system, here the level energies plus the laser coupling</td><td>J</td></tr></tbody></table>
+<ol class="deriv">
+<li><b>No laser.</b> \(\hat H\) just gives each state its energy, and the solution is \(c_e(t) = c_e(0)\,e^{-iE_e t/\hbar}\): the amplitude keeps its size and rotates like a phasor at angular frequency \(E_e/\hbar\). This is the atom's <b>phase</b>, the quantity the interferometer of Lecture 9 measures.</li>
+<li><b>With a laser on resonance.</b> The light's electric field \(E\) pushes on the atom's charge distribution (its dipole moment \(d\), in C·m) and couples the two amplitudes. Viewed in a frame that rotates with the laser, the equation becomes two coupled first-order equations:
+<span class="eqb">\[\frac{dc_g}{dt} = -\frac{i\Omega}{2}\,c_e, \qquad \frac{dc_e}{dt} = -\frac{i\Omega}{2}\,c_g, \qquad \Omega = \frac{dE}{\hbar}\]</span>
+\(\Omega\) (rad/s) is the <b>Rabi frequency</b>: how strongly the laser couples the states. A brighter laser means a larger \(E\) and so a faster \(\Omega\).</li>
+<li><b>Solve it.</b> Differentiate the second equation and substitute the first:
+<span class="eqb">\[\frac{d^2c_e}{dt^2} = -\left(\frac{\Omega}{2}\right)^2 c_e\]</span>
+This is the equation of a mass on a spring, \(\ddot x = -\omega_n^2 x\), with natural frequency \(\Omega/2\). Starting in the lower state (\(c_e = 0\), \(c_g = 1\)) gives \(c_e(t) = -i\sin(\Omega t/2)\), so \(P_e = |c_e|^2 = \sin^2(\Omega t/2)\).</li>
+<li><b>Engineering picture.</b> Two identical pendulums joined by a weak spring: start one swinging and its energy flows completely into the other and back again. The laser is the spring, the two states are the pendulums, and \(P_e\) is the share of the energy in the second pendulum. Make the pendulums slightly different (the laser off resonance by \(\delta\)) and the transfer becomes faster but never complete. Adding \(\delta\) to the equations gives the general result below.</li>
+</ol>
+<h4>Governing law: Rabi's formula for a driven two-level system</h4>
+<p>Solving the same equations with a detuning \(\delta\) gives the probability of being in \(|e\rangle\) after a pulse of length \(t\):</p>
+
 <div class="eq">\[P_e(t) = \frac{\Omega^2}{\Omega^2+\delta^2}\,\sin^2\!\left(\frac{\sqrt{\Omega^2+\delta^2}\;t}{2}\right)\]</div><table class="where"><caption>where</caption><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody><tr><td>\(P_e(t)\)</td><td>probability of finding the atom in the excited (upper) state after driving for time t</td><td>none (0 to 1)</td></tr><tr><td>\(\Omega = dE/\hbar\)</td><td>Rabi frequency: drive strength, from transition dipole d and field E</td><td>rad/s</td></tr><tr><td>\(\delta\)</td><td>detuning: drive frequency minus transition frequency</td><td>rad/s</td></tr><tr><td>\(t\)</td><td>pulse duration</td><td>s</td></tr></tbody></table>
 <p>On resonance (\(\delta = 0\)), \(P_e = \sin^2(\Omega t/2)\). The product \(\Omega t\) is the <b>pulse area</b>:</p>
 <ul>
@@ -395,14 +485,14 @@ footer{border-top:1px solid var(--line)}
 <line x1="40" y1="260" x2="250" y2="260" class="lev"/><text x="258" y="264" class="lb">F=2</text>
 <line x1="40" y1="310" x2="250" y2="310" class="lev"/><text x="258" y="314" class="lb">F=1</text>
 <text x="40" y="332" class="lb b">5S₁/₂ ground (stable)</text>
-<line x1="330" y1="262" x2="330" y2="308" class="dim"/><text x="336" y="290" class="lb">6.835 GHz</text>
+<line x1="330" y1="264" x2="330" y2="306" class="dimA"/><text x="336" y="290" class="lb">6.835 GHz</text>
 <text x="258" y="205" class="lb">optical gap: 780.24 nm</text><text x="258" y="220" class="lb">= 384.23 THz</text>
 <line x1="70" y1="258" x2="70" y2="53" class="arr r"/><text x="62" y="200" class="lb r" text-anchor="end" transform="rotate(-90 62 200)">cooling + detection</text>
 <line x1="110" y1="308" x2="110" y2="83" class="arr a"/><text x="102" y="230" class="lb a" transform="rotate(-90 102 230)" text-anchor="middle">repump</text>
 <line x1="170" y1="308" x2="195" y2="152" class="arr g"/><line x1="195" y1="152" x2="220" y2="262" class="arr g"/>
 <text x="160" y="240" class="lb g">ω₁</text><text x="222" y="220" class="lb g">ω₂</text>
 </svg>
-<figcaption class="figcap"><b>How to read it.</b> Energy increases upward (gaps not to scale: the 384 THz optical gap is 56 000 times the 6.8 GHz ground splitting). Horizontal lines are levels. <b>Red arrow:</b> the cooling and detection laser. <b>Amber:</b> the repumper, which returns atoms that leak to F = 1. <b>Green pair:</b> the two Raman beams ω₁ and ω₂ of Lecture 8, tuned below the excited state by Δ so the atom never really gets excited.</figcaption>
+<figcaption class="figcap"><b>How to read it.</b> Energy increases upward (gaps not to scale: the 384 THz optical gap is 56 000 times the 6.8 GHz ground splitting). Horizontal lines are levels. This diagram zooms in on the D2 line only and adds the lasers. Arrowheads point the way each laser moves the atom: up means absorption. <b>Red arrow:</b> the cooling and detection laser, on the cycling transition F = 2 → F′ = 3. <b>Amber:</b> the repumper, F = 1 → F′ = 2, which returns atoms that leak to F = 1. <b>Green pair:</b> the two Raman beams of Lecture 8: absorb \(\omega_1\) (up) from F = 1, then emit \(\omega_2\) (down) into F = 2. They are tuned a gap \(\Delta\) below the excited state (the dashed "virtual level"), so the atom is never actually excited.</figcaption>
 </figure>
 <div class="card">
 <div class="ctl"><label for="rb">Pulse area Ωt</label><input id="rb" type="range" min="0" max="400" value="50"><output id="orb"></output></div>
@@ -648,7 +738,7 @@ footer{border-top:1px solid var(--line)}
 <h4>Why not just use the 780 nm transition?</h4>
 <p>A π/2 pulse on the 780 nm line would put half the atom in \(5P_{3/2}\), which decays in 26 ns, far shorter than \(T \approx 100\) ms. The superposition must be between two <b>long-lived</b> states: F = 1 and F = 2.</p>
 <h4>Governing law: two-photon stimulated Raman transition</h4>
-<p>Use two laser beams, \(\omega_1\) and \(\omega_2\), whose difference matches the ground splitting. Both are detuned by \(\Delta\) (≈ 0.7–1 GHz) below the excited state, so the excited state is only "virtually" visited. The atom absorbs a photon from beam 1 and is stimulated to emit one into beam 2. The combined pair behaves like one two-level drive between F = 1 and F = 2 with</p>
+<p>Use two laser beams, \(\omega_1\) and \(\omega_2\), whose difference matches the ground splitting. Both are detuned by \(\Delta\) (≈ 0.7–1 GHz) below the excited state, so the excited state is only "virtually" visited. In the language of Lecture 4: a photon that misses a level gap by \(\Delta\) cannot be kept, but the atom may borrow its energy for a time of order \(1/\Delta\) (about a nanosecond) provided a second photon carries it away again. The "virtual level" is that borrowed, never-occupied state, so almost no atoms spontaneously emit from it. The atom absorbs a photon from beam 1 and is stimulated to emit one into beam 2. The combined pair behaves like one two-level drive between F = 1 and F = 2 with</p>
 <div class="eq">\[\Omega_{\text{eff}} = \frac{\Omega_1\Omega_2}{2\Delta}, \qquad k_{\text{eff}} = k_1 + k_2 \approx \frac{4\pi}{\lambda} = 1.61\times10^{7}\ \text{rad/m}\]</div><table class="where"><caption>where</caption><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody><tr><td>\(\Omega_{\text{eff}}\)</td><td>effective two-photon Rabi frequency</td><td>rad/s</td></tr><tr><td>\(\Omega_1,\ \Omega_2\)</td><td>single-beam Rabi frequencies</td><td>rad/s</td></tr><tr><td>\(\Delta\)</td><td>detuning of both beams from the excited state</td><td>rad/s</td></tr><tr><td>\(k_{\text{eff}}\)</td><td>effective wavenumber of the counter-propagating pair</td><td>rad/m</td></tr><tr><td>\(k_1,\ k_2\)</td><td>wavenumbers of the two beams</td><td>rad/m</td></tr><tr><td>\(\lambda\)</td><td>laser wavelength, 780 nm</td><td>m</td></tr></tbody></table>
 <p>Spontaneous emission scales as \(\Gamma\,\Omega^2/\Delta^2\), so a larger \(\Delta\) means cleaner pulses but needs more power for the same \(\Omega_{\text{eff}}\). That is why Raman beams need watts.</p>
 <h4>Derivation: the kick, and why internal state labels the path</h4>
